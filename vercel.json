@@ -5,8 +5,9 @@
       "src": "rempah_web/wsgi.py",
       "use": "@vercel/python",
       "config": {
-        "maxLambdaSize": "50mb",
-        "runtime": "python3.11"
+        "maxLambdaSize": "500mb",
+        "runtime": "python3.12",
+        "excludeFiles": "{pages/**,app.py,train_model.py,models/spice_scaler.joblib}"
       }
     }
   ],
