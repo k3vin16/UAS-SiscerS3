@@ -1,0 +1,515 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RempahClassify | Identifikasi Rempah Nusantara</title>
+<link rel="icon" type="image/png" href="{% static 'LOGO REMPAH.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{
+  --ink:#111; --paper:#FFF6DC; --card:#fff; --muted:#4a4a4a; --dot:rgba(0,0,0,.14);
+  --yellow:#FFC933; --green:#5BD38A; --coral:#FF8A65; --blue:#7CC6FE; --grey:#d4d4d8;
+  --shadow:6px 6px 0 var(--ink);
+}
+[data-bs-theme="dark"]{
+  --ink:#F5F1E6; --paper:#17171A; --card:#232328; --muted:#b9b9c2; --dot:rgba(255,255,255,.1);
+}
+body{font-family:'Space Grotesk',sans-serif;font-weight:500;color:var(--ink);background-color:var(--paper);
+  background-image:radial-gradient(var(--dot) 1.5px,transparent 1.5px);background-size:22px 22px;min-height:100vh}
+h1,h2,h3,h4,h5,h6{font-weight:700;letter-spacing:-.02em}
+.mono,.label{font-family:'Space Mono',monospace}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.text-secondary{color:var(--muted)!important}
+.on-accent{color:#111}
+
+.nb-card{background:var(--card);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:0}
+.nb-badge{display:inline-block;background:var(--ink);color:var(--paper);font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;padding:3px 9px;text-transform:uppercase;letter-spacing:.05em}
+.sticker{display:inline-block;background:var(--card);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 12px;transform:rotate(-2deg)}
+.mark{background:var(--green);color:#111;border:3px solid var(--ink);padding:0 10px;display:inline-block;transform:rotate(1deg)}
+.logo-box{width:64px;height:64px;background:var(--ink);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.5rem;flex-shrink:0}
+.num-box{background:var(--yellow);color:#111;border:3px solid var(--ink);padding:0 8px;margin-right:8px}
+
+.nb-btn{font-family:'Space Grotesk',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--card);color:var(--ink);
+  border:3px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--ink);padding:8px 16px;transition:transform .1s,box-shadow .1s}
+.nb-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);color:var(--ink)}
+.nb-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.nb-btn.primary{background:var(--green);color:#111}
+.nb-btn.accent{background:var(--yellow);color:#111}
+.nb-btn.danger{background:var(--coral);color:#111}
+.nb-btn.sm{padding:3px 10px;font-size:.78rem;box-shadow:3px 3px 0 var(--ink)}
+.nb-link{background:none;border:0;padding:0;font-family:'Space Mono',monospace;font-size:.82rem;color:var(--ink);text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.nb-input{border:3px solid var(--ink);border-radius:0;background:var(--card);color:var(--ink);font-family:'Space Mono',monospace}
+.nb-input:focus{background:var(--card);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--yellow)}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink)}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:10px;font-weight:700;text-transform:uppercase;font-size:.85rem}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button.active{background:var(--yellow);color:#111}
+
+.drop-zone{border:3px dashed var(--ink);padding:30px 18px;text-align:center;cursor:pointer;background:var(--card);transition:background .15s}
+.drop-zone:hover,.drop-zone.dragover{background:var(--yellow);color:#111}
+.drop-zone .plus{font-size:3rem;font-weight:700;line-height:1}
+#imagePreview,#videoPreview{width:100%;max-height:270px;object-fit:contain;background:#111;border:3px solid var(--ink)}
+
+.conf-circle{width:88px;height:88px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;
+  background:conic-gradient(var(--yellow) calc(var(--pct)*1%),var(--card) 0)}
+.conf-circle::before{content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.conf-circle span{position:relative;font-family:'Space Mono',monospace;font-weight:700;font-size:.9rem}
+#mainResultHeader{border:3px solid var(--ink);color:#111}
+#mainResultHeader .text-secondary{color:#333!important}
+
+.nb-alert{background:var(--coral);color:#111;border:3px solid var(--ink);padding:8px 12px;font-size:.88rem}
+.info-card{border:3px solid var(--ink);background:var(--card)}
+.ai-box{background:var(--yellow);color:#111;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.bar{height:20px;border:3px solid var(--ink);background:var(--card)}
+.bar>div{height:100%;border-right:3px solid var(--ink)}
+
+.table{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-hover-bg:var(--yellow);--bs-table-hover-color:#111;color:var(--ink)}
+.table th{font-family:'Space Mono',monospace;text-transform:uppercase;font-size:.72rem;border-bottom:3px solid var(--ink)}
+.table td{border-bottom:1px solid var(--ink)}
+
+.chip{display:inline-block;padding:3px 11px;border:2px solid var(--ink);background:var(--card);box-shadow:2px 2px 0 var(--ink);font-size:.85rem;font-weight:700;transition:transform .1s}
+.chip.non-spice{background:var(--grey);color:#111;border-style:dashed}
+.chip.highlighted{background:var(--yellow);color:#111;transform:translate(-2px,-2px) rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+.spinner-border{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="container py-3 py-md-4" style="max-width:1180px;">
+
+<!-- HERO -->
+<div class="nb-card p-3 p-md-4 mb-4" style="background:var(--yellow);box-shadow:8px 8px 0 var(--ink);color:#111;">
+  <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+           style="width:72px;height:72px;background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111;">
+        <img src="{% static 'LOGO REMPAH.jpg' %}" alt="Logo RempahClassify"
+             style="width:100%;height:100%;object-fit:contain;padding:4px;">
+      </div>
+      <div>
+        <span class="sticker label mb-2">Computer Vision / MobileNetV2</span>
+        <h1 class="mb-2 mt-2" style="font-size:clamp(1.8rem,4.5vw,3rem);">RempahClassify</h1>
+        <span class="mark fs-5 fw-bold">Identifikasi Rempah Nusantara</span>
+        <p class="mb-0 mt-3" style="max-width:560px;">Unggah foto atau arahkan kamera, kenali jenis rempah beserta kegunaannya dalam hitungan detik.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if metrics %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="nb-card p-3 h-100 on-accent" style="background:var(--blue)">
+    <div class="label">Arsitektur</div><div class="fs-4 fw-bold">MobileNetV2</div></div></div>
+  <div class="col-6 col-md-3"><div class="nb-card p-3 h-100 on-accent" style="background:var(--green)">
+    <div class="label">Akurasi Uji</div><div class="fs-2 fw-bold">{{ metrics.accuracy }}%</div></div></div>
+  <div class="col-6 col-md-3"><div class="nb-card p-3 h-100 on-accent" style="background:var(--yellow)" data-bs-toggle="tooltip"
+    title="Rata-rata harmonis antara Precision dan Recall dengan mempertimbangkan jumlah sampel tiap kelas.">
+    <div class="label">Weighted F1 (?)</div><div class="fs-2 fw-bold">{{ metrics.f1 }}%</div></div></div>
+  <div class="col-6 col-md-3"><div class="nb-card p-3 h-100 on-accent" style="background:var(--coral)">
+    <div class="label">Total Rempah</div><div class="fs-2 fw-bold">{{ metrics.total_kelas }}</div></div></div>
+</div>
+<div class="mb-4">
+  <button class="nb-link" type="button" data-bs-toggle="collapse" data-bs-target="#modelDetailBox">[+] Lihat detail evaluasi model</button>
+  <div class="collapse mt-2" id="modelDetailBox">
+    <div class="nb-card p-3 small mono d-flex flex-wrap gap-4">
+      <span>Algoritma: {{ metrics.algoritma }}</span>
+      <span>Weighted Precision: {{ metrics.precision }}%</span>
+      <span>Weighted Recall: {{ metrics.recall }}%</span>
+      <span>Split: 80% latih / 20% uji (input 224x224 RGB)</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- INPUT -->
+  <div class="col-lg-5">
+    <div class="nb-card p-4 h-100 d-flex flex-column">
+      <h5 class="mb-3 text-uppercase fs-6"><span class="num-box">01</span>Input Foto Rempah</h5>
+      <div class="seg mb-3">
+        <button type="button" class="active" id="tabUploadBtn" onclick="switchMode('upload')">Unggah Foto</button>
+        <button type="button" id="tabCamBtn" onclick="switchMode('camera')">Kamera Langsung</button>
+      </div>
+
+      <div id="uploadSection" class="flex-grow-1 d-flex flex-column">
+        <input type="file" id="fileInput" class="d-none" accept="image/*" multiple onchange="handleFiles(this.files)">
+        <div id="dropZone" class="drop-zone mb-3" onclick="document.getElementById('fileInput').click()">
+          <div class="plus">+</div>
+          <div class="fw-bold text-uppercase mt-2">Seret foto ke sini atau klik</div>
+          <small class="mono">JPG, PNG, WEBP, AVIF. Boleh pilih banyak foto sekaligus.</small>
+        </div>
+        <div id="previewWrapper" class="d-none mb-3">
+          <img id="imagePreview" alt="Pratinjau Gambar">
+          <div class="d-flex justify-content-between align-items-center mt-2 gap-2">
+            <small id="fileNameLabel" class="mono text-truncate"></small>
+            <button type="button" class="nb-btn sm danger" onclick="clearSelectedFile()">Ganti</button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="label mb-2">Contoh cepat (simulasi)</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="nb-btn sm" onclick="runDemoSample('jahe','#c89d66')">Jahe</button>
+            <button type="button" class="nb-btn sm" onclick="runDemoSample('kunyit','#e07a16')">Kunyit</button>
+            <button type="button" class="nb-btn sm" onclick="runDemoSample('lada','#3b3734')">Lada</button>
+          </div>
+        </div>
+        <button type="button" class="nb-btn primary w-100 py-2 mt-auto" onclick="predictFromUpload()">Identifikasi Rempah</button>
+      </div>
+
+      <div id="cameraSection" class="d-none flex-grow-1 d-flex flex-column">
+        <video id="videoPreview" autoplay playsinline class="mb-3"></video>
+        <canvas id="captureCanvas" class="d-none"></canvas>
+        <div class="d-flex gap-2 mt-auto">
+          <button type="button" class="nb-btn w-50" onclick="startCamera()">Nyalakan</button>
+          <button type="button" class="nb-btn primary w-50" onclick="captureAndPredict()">Jepret &amp; Deteksi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HASIL -->
+  <div class="col-lg-7">
+    <div class="nb-card p-4 h-100 d-flex flex-column">
+      <h5 class="mb-3 text-uppercase fs-6"><span class="num-box">02</span>Hasil Analisis</h5>
+
+      <div id="emptyState" class="text-center my-auto py-5 px-3">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center on-accent"
+             style="width:84px;height:84px;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);font-size:2.6rem;font-weight:700;transform:rotate(-4deg)">?</div>
+        <h5 class="mb-1">Menunggu Gambar</h5>
+        <p class="text-secondary small mx-auto mb-0" style="max-width:380px;">
+          Pilih atau seret foto rempah di panel kiri, lalu klik <strong>Identifikasi Rempah</strong> untuk melihat prediksi, nama ilmiah, asal daerah, dan kegunaannya.</p>
+      </div>
+
+      <div id="loadingState" class="my-auto py-5 text-center d-none">
+        <div class="spinner-border mb-3" style="width:2.6rem;height:2.6rem;border-width:.35rem" role="status"></div>
+        <h6 class="mb-1">Menganalisis citra...</h6>
+        <small class="mono text-secondary">MobileNetV2 sedang mengekstraksi fitur</small>
+      </div>
+
+      <div id="resultContent" class="d-none">
+        <div id="lowConfAlert" class="nb-alert d-none mb-3">
+          <strong>Model kurang yakin (&lt;60%).</strong> Coba foto lebih dekat dengan pencahayaan lebih jelas.
+        </div>
+        <div id="mainResultHeader" class="p-3 mb-3 d-flex align-items-center justify-content-between gap-3" style="background:var(--green);box-shadow:5px 5px 0 var(--ink)">
+          <div>
+            <span id="resultBadge" class="nb-badge mb-2">Terdeteksi</span>
+            <h2 id="predTitle" class="mb-0 text-uppercase">-</h2>
+            <em id="predLatin" class="text-secondary small">-</em>
+          </div>
+          <div class="conf-circle" id="confCircle" style="--pct:0;color:var(--ink)"><span id="confText">0%</span></div>
+        </div>
+
+        <div id="spiceInfoCard" class="info-card p-3 mb-3">
+          <div class="row g-2 small">
+            <div class="col-sm-6"><div class="label text-secondary">Asal Daerah</div><strong id="predAsal">-</strong></div>
+            <div class="col-sm-6"><div class="label text-secondary">Nama Ilmiah</div><strong id="predLatinDetail">-</strong></div>
+            <div class="col-12 mt-2 pt-2" style="border-top:2px solid var(--ink)">
+              <div class="label text-secondary mb-1">Kegunaan &amp; Ciri Khas</div>
+              <p id="predKegunaan" class="mb-0">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="aiInsightBox" class="ai-box p-3 mb-3 d-none">
+          <div class="label mb-1">Rekomendasi Kuliner &amp; Khasiat (AI Assistant)</div>
+          <p id="aiInsightText" class="mb-0 small" style="white-space:pre-line;"></p>
+        </div>
+
+        <div>
+          <div class="label mb-2">Top-3 Probabilitas</div>
+          <div id="top3Container"></div>
+        </div>
+      </div>
+
+      <div id="batchResultSection" class="d-none mt-2">
+        <h6 class="mb-2 text-uppercase">Hasil Klasifikasi Banyak Foto</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle small">
+            <thead><tr><th>Nama File</th><th>Hasil</th><th>Keyakinan</th></tr></thead>
+            <tbody id="batchTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIWAYAT -->
+<div id="historyCard" class="nb-card p-4 mt-4 d-none">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="mb-0 text-uppercase">Riwayat Deteksi Sesi Ini</h6>
+    <button class="nb-btn sm danger" onclick="clearHistory()">Hapus</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle small mb-0">
+      <thead><tr><th>Waktu</th><th>Metode</th><th>Hasil</th><th>Keyakinan</th></tr></thead>
+      <tbody id="historyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DAFTAR KELAS -->
+<div class="nb-card p-4 mt-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h6 class="mb-0 text-uppercase">Daftar 31 Kelas yang Dikenali</h6>
+      <small class="mono text-secondary">Kelas hasil prediksi akan disorot kuning</small>
+    </div>
+    <div class="d-flex gap-2">
+      <input type="text" id="classSearchInput" class="form-control form-control-sm nb-input" placeholder="Cari rempah..." oninput="filterClasses()">
+      <button class="nb-btn sm text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#classListCollapse">Lipat / Buka</button>
+    </div>
+  </div>
+  <div class="collapse show" id="classListCollapse">
+    <div id="classChipsContainer" class="d-flex flex-wrap gap-2">
+      {% for cls in class_names %}
+        {% if cls == "bukan rempah" %}
+          <span class="chip non-spice" data-class="{{ cls|lower }}">{{ cls }}</span>
+        {% else %}
+          <span class="chip" data-class="{{ cls|lower }}">{{ cls }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+</div>
+
+{% csrf_token %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+let videoStream = null, selectedFiles = [], sessionHistory = [];
+const $ = id => document.getElementById(id);
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-bs-theme') === 'dark';
+  html.setAttribute('data-bs-theme', isDark ? 'light' : 'dark');
+  $('themeBtn').innerText = isDark ? 'Mode Gelap' : 'Mode Terang';
+}
+
+function switchMode(mode) {
+  const up = mode === 'upload';
+  $('uploadSection').classList.toggle('d-none', !up);
+  $('cameraSection').classList.toggle('d-none', up);
+  $('tabUploadBtn').classList.toggle('active', up);
+  $('tabCamBtn').classList.toggle('active', !up);
+  if (up) stopCamera(); else startCamera();
+}
+
+const dropZone = $('dropZone');
+['dragenter','dragover'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+['dragleave','drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+dropZone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+function handleFiles(fileList) {
+  selectedFiles = Array.from(fileList);
+  if (!selectedFiles.length) return;
+  $('imagePreview').src = URL.createObjectURL(selectedFiles[0]);
+  $('previewWrapper').classList.remove('d-none');
+  dropZone.classList.add('d-none');
+  $('fileNameLabel').innerText = selectedFiles.length > 1
+    ? `${selectedFiles.length} file dipilih (${selectedFiles[0].name}, ...)` : selectedFiles[0].name;
+}
+
+function clearSelectedFile() {
+  selectedFiles = [];
+  $('fileInput').value = '';
+  $('previewWrapper').classList.add('d-none');
+  dropZone.classList.remove('d-none');
+}
+
+// Konversi gambar apa pun (AVIF/WEBP/PNG) menjadi JPEG standar di browser
+function convertImageFileToJpegBlob(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Gagal mengonversi gambar.")), 'image/jpeg', 0.92);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Browser tidak dapat membuka format gambar ini. Gunakan JPG/PNG atau screenshot."));
+    };
+    img.src = url;
+  });
+}
+
+// Contoh Simulasi Cepat: mengambil foto asli dari dataset_rempah di server
+    async function runDemoSample(spiceName) {
+        try {
+            const res = await fetch(`/sample/${encodeURIComponent(spiceName)}/`);
+            if (!res.ok) {
+                const errData = await res.json();
+                alert(errData.error || "Gagal mengambil gambar sampel.");
+                return;
+            }
+            const blob = await res.blob();
+            const file = new File([blob], `sampel_${spiceName}.jpg`, { type: blob.type || 'image/jpeg' });
+            handleFiles([file]);
+            await predictFromUpload();
+        } catch (err) {
+            alert("Gagal memuat simulasi cepat: " + err.message);
+        }
+    }
+
+async function startCamera() {
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('videoPreview').srcObject = videoStream;
+  } catch (err) { alert("Gagal mengakses kamera: " + err.message); }
+}
+
+function stopCamera() {
+  if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+}
+
+async function predictFromUpload() {
+  if (!selectedFiles.length) { alert("Silakan seret atau pilih foto rempah terlebih dahulu!"); return; }
+  if (selectedFiles.length > 1) { await runBatchPrediction(selectedFiles); return; }
+  try {
+    const jpegBlob = await convertImageFileToJpegBlob(selectedFiles[0]);
+    const formData = new FormData();
+    formData.append('image_file', jpegBlob, 'converted.jpg');
+    await sendSinglePrediction(formData, 'Unggah Foto');
+  } catch (err) { alert(err.message); }
+}
+
+async function captureAndPredict() {
+  const video = $('videoPreview');
+  if (!video.srcObject) { alert("Nyalakan kamera terlebih dahulu!"); return; }
+  const canvas = $('captureCanvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const formData = new FormData();
+  formData.append('image_base64', canvas.toDataURL('image/jpeg'));
+  await sendSinglePrediction(formData, 'Kamera Langsung');
+}
+
+function showLoading() {
+  ['emptyState','resultContent','batchResultSection'].forEach(id => $(id).classList.add('d-none'));
+  $('loadingState').classList.remove('d-none');
+}
+
+async function sendSinglePrediction(formData, methodLabel) {
+  showLoading();
+  try {
+    const res = await fetch('/predict/', { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: formData });
+    const data = await res.json();
+    $('loadingState').classList.add('d-none');
+    if (data.error) { $('emptyState').classList.remove('d-none'); alert(data.error); return; }
+    renderResultUI(data);
+    addHistory(methodLabel, data.is_non_spice ? 'BUKAN REMPAH' : data.prediction, data.confidence);
+  } catch (err) {
+    $('loadingState').classList.add('d-none');
+    alert("Kesalahan jaringan: " + err.message);
+  }
+}
+
+async function runBatchPrediction(files) {
+  showLoading();
+  const tbody = $('batchTableBody');
+  tbody.innerHTML = '';
+  for (const file of files) {
+    try {
+      const jpegBlob = await convertImageFileToJpegBlob(file);
+      const fd = new FormData();
+      fd.append('image_file', jpegBlob, 'converted.jpg');
+      const res = await fetch('/predict/', { method: 'POST', headers: { 'X-CSRFToken': csrfToken }, body: fd });
+      const data = await res.json();
+      const label = data.error ? 'Error' : (data.is_non_spice ? 'Bukan Rempah' : data.prediction);
+      const conf = data.error ? '-' : `${data.confidence}%`;
+      tbody.innerHTML += `<tr><td>${file.name}</td><td class="fw-bold">${label}</td><td>${conf}</td></tr>`;
+      if (!data.error) addHistory('Batch Upload', label, data.confidence);
+    } catch (err) {
+      tbody.innerHTML += `<tr><td>${file.name}</td><td>Format tidak didukung</td><td>-</td></tr>`;
+    }
+  }
+  $('loadingState').classList.add('d-none');
+  $('batchResultSection').classList.remove('d-none');
+}
+
+function renderResultUI(data) {
+  $('resultContent').classList.remove('d-none');
+  const header = $('mainResultHeader');
+  const lowConf = $('lowConfAlert'), infoCard = $('spiceInfoCard'), aiBox = $('aiInsightBox');
+
+  $('confCircle').style.setProperty('--pct', data.confidence);
+  $('confText').innerText = `${Math.round(data.confidence)}%`;
+
+  if (data.is_non_spice) {
+    header.style.background = 'var(--grey)';
+    $('resultBadge').innerText = 'Objek non-rempah';
+    $('predTitle').innerText = 'Bukan Rempah Dapur';
+    $('predLatin').innerText = 'Objek tidak termasuk kategori bumbu/rempah';
+    lowConf.classList.add('d-none');
+    infoCard.classList.add('d-none');
+    aiBox.classList.add('d-none');
+  } else {
+    header.style.background = 'var(--green)';
+    $('resultBadge').innerText = 'Rempah teridentifikasi';
+    $('predTitle').innerText = data.prediction;
+    $('predLatin').innerText = data.latin;
+    lowConf.classList.toggle('d-none', !data.is_low_conf);
+    infoCard.classList.remove('d-none');
+    $('predAsal').innerText = data.asal;
+    $('predLatinDetail').innerText = data.latin;
+    $('predKegunaan').innerText = data.kegunaan;
+    if (data.ai_insight) {
+      aiBox.classList.remove('d-none');
+      $('aiInsightText').innerText = data.ai_insight;
+    } else aiBox.classList.add('d-none');
+  }
+
+  const colors = ['var(--green)', 'var(--yellow)', 'var(--coral)'];
+  $('top3Container').innerHTML = data.top3.map((item, idx) => `
+    <div class="mb-2">
+      <div class="d-flex justify-content-between small fw-bold mb-1">
+        <span>${idx + 1}. ${item.label}</span><span class="mono">${item.prob}%</span>
+      </div>
+      <div class="bar"><div style="width:${item.prob}%;background:${colors[idx]};"></div></div>
+    </div>`).join('');
+
+  document.querySelectorAll('.chip').forEach(chip =>
+    chip.classList.toggle('highlighted', chip.dataset.class === data.raw_label));
+}
+
+function filterClasses() {
+  const q = $('classSearchInput').value.toLowerCase().trim();
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.style.display = chip.dataset.class.includes(q) ? 'inline-block' : 'none';
+  });
+}
+
+function addHistory(method, label, conf) {
+  const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  sessionHistory.unshift({ time, method, label, conf });
+  $('historyCard').classList.remove('d-none');
+  $('historyTableBody').innerHTML = sessionHistory.map(h => `
+    <tr><td class="mono">${h.time}</td><td>${h.method}</td><td class="fw-bold">${h.label}</td>
+    <td><span class="nb-badge">${h.conf}%</span></td></tr>`).join('');
+}
+
+function clearHistory() {
+  sessionHistory = [];
+  $('historyCard').classList.add('d-none');
+}
+</script>
+</body>
+</html>
