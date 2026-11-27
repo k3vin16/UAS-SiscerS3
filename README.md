@@ -3,14 +3,14 @@
 ## Masalah yang diselesaikan
 Indonesia memiliki kekayaan rempah-rempah Nusantara yang sangat beragam, namun banyak di antaranya memiliki kemiripan bentuk fisik, warna, dan tekstur yang sulit dibedakan secara visual oleh masyarakat awam, pelajar, maupun pelaku usaha kuliner pemula (misalnya antara jahe, lengkuas, kunyit, dan kencur; atau ketumbar, lada, dan jinten). 
 
-**RempahClassify** menyelesaikan permasalahan tersebut dengan menyediakan aplikasi web berbasis *Hybrid AI* (gabungan *Computer Vision* dan *Generative AI*) yang mampu mengenali 30 jenis rempah Nusantara secara instan melalui unggahan foto maupun kamera langsung, lengkap dengan informasi nama ilmiah, khasiat herbal, serta rekomendasi penggunaannya dalam masakan Nusantara. Sistem juga dilengkapi kemampuan menyaring objek non-rempah agar tidak memberikan prediksi palsu pada benda asing.
+**RempahClassify** menyelesaikan permasalahan tersebut dengan menyediakan aplikasi web berbasis *Hybrid AI* (gabungan *Computer Vision* dan *Generative AI*) yang mampu mengenali 31 jenis rempah Nusantara secara instan melalui unggahan foto maupun kamera langsung, lengkap dengan informasi nama ilmiah, khasiat herbal, serta rekomendasi penggunaannya dalam masakan Nusantara. Sistem juga dilengkapi kemampuan menyaring objek non-rempah agar tidak memberikan prediksi palsu pada benda asing.
 
 ---
 
 ## Dataset
 * **Sumber:** Indonesian Spices Dataset (dikurasi dan diperluas dengan kelas negatif `bukan rempah` untuk validasi *out-of-distribution*).
 * **Lisensi:** Creative Commons / Penggunaan Akademik & Edukasi.
-* **Jumlah data:** Terdiri dari **31 kelas** (30 jenis rempah Nusantara: *adas, andaliman, asam jawa, bawang bombai, bawang merah, bawang putih, biji ketumbar, bunga lawang, cabai, cengkeh, daun jeruk, daun kemangi, daun ketumbar, daun pandan, daun salam, jahe, jinten, kapulaga, kayu manis, kayu secang, kemiri, kemukus, kencur, kluwek, kunyit, lada, lengkuas, pala, saffron, serai*, serta 1 kelas negatif **`bukan rempah`**). Dataset dibagi dengan proporsi **80% data latih (*training*)** dan **20% data uji (*testing*)**.
+* **Jumlah data:** Terdiri dari **31 kelas** (31 jenis rempah Nusantara: *adas, andaliman, asam jawa, bawang bombai, bawang merah, bawang putih, biji ketumbar, bunga lawang, cabai, cengkeh, daun jeruk, daun kemangi, daun ketumbar, daun pandan, daun salam, jahe, jinten, kapulaga, kayu manis, kayu secang, kemiri, kemukus, kencur, kluwek, kunyit, lada, lengkuas, pala, saffron, serai*, serta 1 kelas negatif **`bukan rempah`**). Dataset dibagi dengan proporsi **80% data latih (*training*)** dan **20% data uji (*testing*)**.
 
 ---
 
