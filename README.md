@@ -77,7 +77,21 @@ python manage.py runserver
 
 Buka browser dan akses **http://127.0.0.1:8000/** (atau akses versi deployment online pada domain Vercel proyek ini).
 
-### 5.3. Menjalankan Versi Prototipe Streamlit (Opsional)
+### 5.3. Deploy dengan Docker ke Hostless
+
+Repositori ini menyertakan `Dockerfile`. Hubungkan repositori GitHub di Hostless sebagai **App**, pilih build dari Dockerfile, lalu atur port layanan ke `8000`. Container menjalankan migrasi Django saat startup dan melayani aplikasi dengan Gunicorn.
+
+Atur environment variables berikut pada layanan Hostless:
+
+- `DJANGO_SECRET_KEY`: secret key acak untuk deployment.
+- `ALLOWED_HOSTS`: hostname Hostless yang diberikan untuk aplikasi, tanpa `https://`.
+- `CSRF_TRUSTED_ORIGINS`: origin aplikasi, misalnya `https://domain-aplikasi`.
+- `GROQ_API_KEY`: API key Groq bila fitur insight AI ingin digunakan.
+- `PORT`: port aplikasi jika Hostless tidak mengaturnya otomatis (default `8000`).
+
+SQLite di container diarahkan ke `/tmp/db.sqlite3` dan bersifat sementara. Jika Hostless menyediakan persistent volume untuk aplikasi, arahkan `DATABASE_PATH` ke file SQLite pada volume tersebut agar database bertahan setelah container diganti.
+
+### 5.4. Menjalankan Versi Prototipe Streamlit (Opsional)
 
 ```bash
 streamlit run app.py

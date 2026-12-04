@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.env*
+db.sqlite3
+staticfiles
+dataset_rempah
+Indonesian Spices Dataset
+models/best_spice_model.joblib
+models/spice_scaler.joblib
+pages
+app.py
+train_model.py
