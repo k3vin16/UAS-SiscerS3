@@ -5,6 +5,7 @@ torch
 torchvision
 numpy
 pandas
+pyarrow
 pillow
 joblib
 python-dotenv
